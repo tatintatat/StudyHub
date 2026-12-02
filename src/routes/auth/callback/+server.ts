@@ -13,6 +13,10 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		redirect(303, `/login?error=${encodeURIComponent(errorDescription)}`);
 	}
 
+	if (!code && !tokenHash) {
+		redirect(303, `/login?error=${encodeURIComponent('Reset link arrived without a code (callback). Request a new reset email.')}`);
+	}
+
 	try {
 		if (code) {
 			const { error } = await locals.supabase.auth.exchangeCodeForSession(code);

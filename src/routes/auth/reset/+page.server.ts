@@ -1,9 +1,9 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, url }) => {
+export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user) {
-		redirect(303, `/login?redirect=${encodeURIComponent(url.pathname)}`);
+		redirect(303, `/login?error=${encodeURIComponent('Reset page opened but no session was created (reset). Request a new email and open it in the same browser.')}`);
 	}
 	return { email: locals.user.email ?? '' };
 };
