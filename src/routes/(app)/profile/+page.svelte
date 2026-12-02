@@ -141,7 +141,7 @@
 	{/if}
 
 	<!-- Stats -->
-	<div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
+	<div class="grid grid-cols-2 gap-4 lg:grid-cols-5">
 		<div class="card p-3.5">
 			<p class="kicker !text-[0.56rem]">Notes shared</p>
 			<p class="stat-value mt-1 !text-2xl">{data.stats.notes}</p>

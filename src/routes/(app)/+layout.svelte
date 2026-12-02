@@ -3,6 +3,7 @@
 	import MessageToastHost from '$lib/components/MessageToastHost.svelte';
 	import { realtime } from '$lib/stores/realtime.svelte';
 	import { untrack } from 'svelte';
+	import { page } from '$app/state';
 	import type { Activity, Department, Profile } from '$lib/types';
 
 	let {
@@ -29,6 +30,15 @@
 		const id = data.profile.id;
 		untrack(() => realtime.start(id, data.unreadMessages));
 		return () => realtime.stop();
+	});
+
+	// Each section gets its own paper colour (see :root[data-section] in app.css).
+	$effect(() => {
+		const section = page.url.pathname.split('/')[1] || 'dashboard';
+		document.documentElement.dataset.section = section;
+	});
+	$effect(() => () => {
+		delete document.documentElement.dataset.section;
 	});
 </script>
 

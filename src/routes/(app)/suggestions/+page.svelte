@@ -79,7 +79,7 @@
 		</div>
 	{/if}
 
-	<div class="grid gap-3 grid-cols-2 lg:grid-cols-4">
+	<div class="grid gap-4 grid-cols-2 lg:grid-cols-4">
 		<div class="card flex items-center gap-2.5 p-3">
 			<span class="flex h-8 w-8 items-center justify-center rounded border-2 border-ink bg-volt-soft"><Clock3 size={15} /></span>
 			<div><p class="stat-value !text-xl">{data.counts.open}</p><p class="text-[0.65rem] font-semibold text-ink-soft">Open</p></div>

@@ -162,7 +162,7 @@
 						</span>
 					</div>
 
-					<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+					<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
 						{#each group.topics as topic (topic.id)}
 							<article
 								class="group relative flex flex-col gap-3 overflow-hidden rounded-xl border-2 border-ink bg-paper-card p-4 pt-5 shadow-[3px_3px_0_var(--color-ink)] transition duration-150 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_var(--color-ink)]"

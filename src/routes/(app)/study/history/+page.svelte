@@ -58,7 +58,7 @@
 		<a href="/study" class="btn btn-primary"><Wand2 size={16} /> Generate new material</a>
 	</PageHeader>
 
-	<div class="grid gap-3 sm:grid-cols-3">
+	<div class="grid gap-4 sm:grid-cols-3">
 		<div class="card flex items-center gap-3 p-4">
 			<span class="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-volt"><Sparkles size={19} /></span>
 			<div>

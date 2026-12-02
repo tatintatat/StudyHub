@@ -104,7 +104,7 @@
 		</div>
 	{/if}
 
-	<div class="grid grid-cols-3 gap-3">
+	<div class="grid grid-cols-3 gap-4">
 		<div class="card flex items-center gap-2.5 p-3">
 			<span class="flex h-8 w-8 items-center justify-center rounded border-2 border-ink bg-volt-soft"><StickyNote size={15} /></span>
 			<div><p class="stat-value !text-xl">{data.counts.notes}</p><p class="text-[0.63rem] font-semibold text-ink-soft">In review queue</p></div>

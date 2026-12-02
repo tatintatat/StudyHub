@@ -42,7 +42,7 @@
 		<a href="/study" class="btn btn-primary"><Target size={16} /> Study something</a>
 	</PageHeader>
 
-	<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+	<div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
 		<div class="card p-3.5">
 			<p class="kicker !text-[0.58rem]">Saved notes</p>
 			<p class="stat-value mt-1 !text-2xl">{data.counts.notes}</p>

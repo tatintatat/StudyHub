@@ -137,7 +137,7 @@
 								{#if f.flashcards.length === 0}
 									<p class="py-6 text-center text-sm text-ink-soft">This subject is empty. Add the first flashcard above.</p>
 								{:else}
-									<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+									<ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
 										{#each f.flashcards as c (c.id)}
 											<li class="relative" in:scale={{ start: 0.94, duration: 180 }}>
 												<button type="button" class="block h-36 w-full [perspective:900px]" aria-label="Flip flashcard: {c.front}" onclick={() => toggleFlip(c.id)}>

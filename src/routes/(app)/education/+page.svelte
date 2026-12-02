@@ -70,7 +70,7 @@
 	<a class="btn btn-primary" href="/study"><Sparkles size={16} /> AI Study</a>
 </PageHeader>
 
-<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+<div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
 	<StatCard label="Subjects" value={data.stats.subjects} icon={FolderOpen} tint="#BFE0FF" />
 	<StatCard label="Flashcards" value={data.stats.cards} icon={Layers} tint="#D6DDFF" />
 	<StatCard label="Mastered" value={data.stats.mastered} icon={CheckCircle2} tint="#BDEBCB" />

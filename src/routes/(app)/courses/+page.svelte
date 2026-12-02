@@ -84,7 +84,7 @@
 									{#if programGroup.program}<span class="badge badge-neutral">{programGroup.program.code}</span>{/if}
 									<span class="text-[0.68rem] text-ink-faint">{programGroup.subjects.length} subjects</span>
 								</div>
-								<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+								<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
 									{#each programGroup.subjects as subject (subject.id)}
 										<a href="/courses/{subject.id}" class="card card-hover group flex flex-col gap-2 p-4">
 											<div class="flex items-center justify-between gap-2">

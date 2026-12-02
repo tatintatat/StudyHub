@@ -62,7 +62,7 @@
 		</div>
 	</header>
 
-	<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 		<StatCard label="Saved notes" value={data.counts.saved} icon={BookMarked} tint="#BFE9FF" hint="In My Collection" />
 		<StatCard label="Contributions" value={data.counts.contributions} icon={StickyNote} tint="#BFE0FF" hint="Notes you shared" />
 		<StatCard label="Quiz attempts" value={data.counts.attempts} icon={CheckCircle2} tint="#BDEBCB" hint="Practice makes recall" />

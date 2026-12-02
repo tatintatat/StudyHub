@@ -110,7 +110,7 @@
 		</div>
 	{/if}
 
-	<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+	<div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
 		<div class="card flex items-center gap-2.5 p-3">
 			<span class="flex h-8 w-8 items-center justify-center rounded border-2 border-ink bg-volt-soft"><Users size={15} /></span>
 			<div><p class="stat-value !text-xl">{data.counts.users}</p><p class="text-[0.62rem] font-semibold text-ink-soft">Accounts</p></div>
