@@ -17,7 +17,10 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		if (code) {
 			const { error } = await locals.supabase.auth.exchangeCodeForSession(code);
 			if (error) {
-				redirect(303, `/login?error=${encodeURIComponent(error.message)}`);
+				const msg = /code verifier/i.test(error.message)
+					? 'Open the reset link in the same browser where you requested it, or request a new one.'
+					: error.message;
+				redirect(303, `/login?error=${encodeURIComponent(msg)}`);
 			}
 		} else if (tokenHash && type) {
 			const { error } = await locals.supabase.auth.verifyOtp({
