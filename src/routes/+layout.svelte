@@ -1,0 +1,48 @@
+<script lang="ts">
+	import '../app.css';
+	import ToastHost from '$lib/components/ToastHost.svelte';
+	import PaperField from '$lib/components/PaperField.svelte';
+	import { navigating } from '$app/state';
+	import { onNavigate } from '$app/navigation';
+
+	let { children } = $props();
+
+	// Turn the page like a sheet of paper between routes (View Transitions API).
+	// Browsers without support, and people who prefer reduced motion, just navigate.
+	onNavigate((navigation) => {
+		if (!document.startViewTransition) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
+		});
+	});
+</script>
+
+<PaperField />
+
+{#if navigating.to}
+	<div class="fixed inset-x-0 top-0 z-[100] h-[3px] overflow-hidden bg-volt-soft" aria-hidden="true">
+		<div
+			class="h-full w-1/2 animate-[progress_900ms_ease-in-out_infinite] bg-gradient-to-r from-royal to-volt shadow-[0_0_12px_#4dd8ff]"
+		></div>
+	</div>
+{/if}
+
+<div class="relative z-[1]">
+	{@render children()}
+</div>
+<ToastHost />
+
+<style>
+	@keyframes progress {
+		0% {
+			transform: translateX(-100%);
+		}
+		100% {
+			transform: translateX(300%);
+		}
+	}
+</style>
