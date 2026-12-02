@@ -9,6 +9,9 @@ on:
 jobs:
   check-and-build:
     runs-on: ubuntu-latest
+    env:
+      PUBLIC_SUPABASE_URL: https://demo.supabase.co
+      PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_demo
     steps:
       - uses: actions/checkout@v4
 
@@ -29,6 +32,3 @@ jobs:
 
       - name: Build
         run: npm run build
-        env:
-          PUBLIC_SUPABASE_URL: ${{ secrets.PUBLIC_SUPABASE_URL || 'https://demo.supabase.co' }}
-          PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_demo' }}
