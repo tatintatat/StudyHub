@@ -26,6 +26,7 @@
 	const links = [
 		{ href: '/dashboard', label: 'Dashboard' },
 		{ href: '/notes', label: 'Community Notes' },
+		{ href: '/notes/mine', label: 'My Notes' },
 		{ href: '/topics', label: 'Explore Topics' },
 		{ href: '/courses', label: 'Courses' },
 		{ href: '/study', label: 'AI Study' },
@@ -42,7 +43,8 @@
 
 	function isActive(href: string): boolean {
 		const path = page.url.pathname;
-		if (href === '/notes') return path.startsWith('/notes') && !path.startsWith('/notes/new');
+		if (href === '/notes/mine') return path.startsWith('/notes/mine');
+		if (href === '/notes') return path.startsWith('/notes') && !path.startsWith('/notes/new') && !path.startsWith('/notes/mine');
 		return path === href || path.startsWith(`${href}/`);
 	}
 

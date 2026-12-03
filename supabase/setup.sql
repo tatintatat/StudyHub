@@ -11,7 +11,7 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 
 do $$ begin
-  create type public.note_visibility as enum ('community', 'department');
+  create type public.note_visibility as enum ('community', 'department', 'private');
 exception when duplicate_object then null; end $$;
 
 do $$ begin
@@ -380,9 +380,8 @@ begin
      set downloads = downloads + 1
    where n.id = target_note
      and (
-       n.status = 'verified'
-       or n.author_id = auth.uid()
-       or public.is_moderator()
+       n.author_id = auth.uid()
+       or (n.visibility <> 'private' and (n.status = 'verified' or public.is_moderator()))
      )
   returning n.downloads into next_count;
   return coalesce(next_count, 0);
@@ -400,9 +399,8 @@ begin
      set views = views + 1
    where n.id = target_note
      and (
-       n.status = 'verified'
-       or n.author_id = auth.uid()
-       or public.is_moderator()
+       n.author_id = auth.uid()
+       or (n.visibility <> 'private' and (n.status = 'verified' or public.is_moderator()))
      )
   returning n.views into next_count;
   return coalesce(next_count, 0);
@@ -540,9 +538,9 @@ create policy "profile admin delete" on public.profiles for delete to authentica
 drop policy if exists "notes read" on public.notes;
 create policy "notes read" on public.notes for select to authenticated
   using (
-    (status = 'verified' and (visibility = 'community' or department_id = public.current_department()))
+    (status = 'verified' and (visibility = 'community' or (visibility = 'department' and department_id = public.current_department())))
     or author_id = auth.uid()
-    or public.is_moderator()
+    or (public.is_moderator() and visibility <> 'private')
   );
 
 -- Notes publish immediately. Only moderators may stamp verification metadata.
@@ -699,14 +697,13 @@ create policy "note files read" on storage.objects for select to authenticated
     bucket_id = 'note-files'
     and (
       (storage.foldername(name))[1] = auth.uid()::text
-      or public.is_moderator()
       or exists (
         select 1 from public.notes n
         where n.file_path = name
           and (
             n.author_id = auth.uid()
-            or (n.status = 'verified' and (n.visibility = 'community' or n.department_id = public.current_department()))
-            or public.is_moderator()
+            or (n.status = 'verified' and (n.visibility = 'community' or (n.visibility = 'department' and n.department_id = public.current_department())))
+            or (public.is_moderator() and n.visibility <> 'private')
           )
       )
     )

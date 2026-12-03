@@ -302,6 +302,10 @@
 				<fieldset class="mt-3 flex flex-col gap-2">
 					<legend class="sr-only">Who should see this note?</legend>
 					<label class="flex cursor-pointer items-start gap-2 rounded-lg border-2 border-ink/30 bg-paper p-2.5 has-[:checked]:border-ink has-[:checked]:bg-volt-soft">
+						<input type="radio" name="visibility" value="private" bind:group={visibility} class="mt-0.5 h-4 w-4 accent-[#08183A]" />
+						<span><span class="block text-[0.78rem] font-bold">Only me (private)</span><span class="block text-[0.68rem] leading-snug text-ink-soft">Nobody else can see it.</span></span>
+					</label>
+					<label class="flex cursor-pointer items-start gap-2 rounded-lg border-2 border-ink/30 bg-paper p-2.5 has-[:checked]:border-ink has-[:checked]:bg-volt-soft">
 						<input type="radio" name="visibility" value="community" bind:group={visibility} class="mt-0.5 h-4 w-4 accent-[#08183A]" />
 						<span><span class="block text-[0.78rem] font-bold">Community-wide</span><span class="block text-[0.68rem] leading-snug text-ink-soft">Visible to all signed-in students.</span></span>
 					</label>

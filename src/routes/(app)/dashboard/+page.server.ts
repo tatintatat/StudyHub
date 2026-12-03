@@ -16,12 +16,14 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 			.from('notes')
 			.select(NOTE_CARD_SELECT)
 			.eq('status', 'verified')
+			.neq('visibility', 'private')
 			.order('created_at', { ascending: false })
 			.limit(6),
 		supabase
 			.from('notes')
 			.select(NOTE_CARD_SELECT)
 			.eq('status', 'verified')
+			.neq('visibility', 'private')
 			.order('downloads', { ascending: false })
 			.limit(4),
 		supabase
@@ -41,7 +43,7 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 			.select('*, subject:subjects(*, department:departments(*))')
 			.order('name')
 			.limit(80),
-		supabase.from('notes').select('*', { count: 'exact', head: true }).eq('status', 'verified')
+		supabase.from('notes').select('*', { count: 'exact', head: true }).eq('status', 'verified').neq('visibility', 'private')
 	]);
 
 	const freshNotes = (fresh.data ?? []) as unknown as Note[];

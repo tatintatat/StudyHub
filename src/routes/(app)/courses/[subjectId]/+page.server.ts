@@ -31,7 +31,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const topicParam = url.searchParams.get('topic') ?? '';
 	const topic = UUID.test(topicParam) ? topicParam : '';
 
-	let notesQuery = supabase.from('notes').select(NOTE_CARD_SELECT).eq('subject_id', subject.id);
+	let notesQuery = supabase.from('notes').select(NOTE_CARD_SELECT).eq('subject_id', subject.id).neq('visibility', 'private');
 	if (topic) notesQuery = notesQuery.eq('topic_id', topic);
 	notesQuery =
 		sort === 'popular'

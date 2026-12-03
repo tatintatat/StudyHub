@@ -1,6 +1,6 @@
 export type Role = 'student' | 'moderator' | 'admin';
 export type NoteStatus = 'submitted' | 'verified' | 'rejected';
-export type NoteVisibility = 'community' | 'department';
+export type NoteVisibility = 'community' | 'department' | 'private';
 export type NoteOrigin = 'student' | 'ai';
 export type StudyKind = 'reviewer' | 'summary' | 'quiz' | 'exam' | 'keywords';
 export type StudyDifficulty = 'easy' | 'standard' | 'challenge';

@@ -19,6 +19,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			.from('notes')
 			.select(`${NOTE_CARD_SELECT}, content_text`)
 			.eq('status', 'verified')
+			// your own private notes are fine to study from; other people's never appear
+			.or(`visibility.neq.private,author_id.eq.${locals.user!.id}`)
 			.order('downloads', { ascending: false })
 			.limit(150),
 		supabase

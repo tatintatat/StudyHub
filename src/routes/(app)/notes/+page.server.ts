@@ -52,6 +52,8 @@ export const load: PageServerLoad = async ({ locals, url, cookies }) => {
 		// Department-only notes are only ever listed on the enrolled department's board.
 		// "Only mine" is the exception so authors can always find their own work.
 		if (board !== 'own' && !mine) qry = qry.eq('visibility', 'community');
+		// Private notes never show on any shared board; they live under "My notes".
+		if (!mine) qry = qry.neq('visibility', 'private');
 		if (program && UUID.test(program)) qry = qry.eq('program_id', program);
 		if (subject && UUID.test(subject)) qry = qry.eq('subject_id', subject);
 		if (topic && UUID.test(topic)) qry = qry.eq('topic_id', topic);
@@ -63,7 +65,7 @@ export const load: PageServerLoad = async ({ locals, url, cookies }) => {
 		if (semesterFilter === 1 || semesterFilter === 2) {
 			qry = qry.eq('semester', semesterFilter);
 		}
-		if (visibility === 'community' || visibility === 'department') qry = qry.eq('visibility', visibility);
+		if (visibility === 'community' || visibility === 'department' || (visibility === 'private' && mine)) qry = qry.eq('visibility', visibility);
 		if (status === 'verified' || status === 'submitted' || status === 'rejected') qry = qry.eq('status', status);
 		if (mine) qry = qry.eq('author_id', locals.user!.id);
 
@@ -96,6 +98,7 @@ export const load: PageServerLoad = async ({ locals, url, cookies }) => {
 
 	const countOf = async (scope: { department?: string; communityOnly?: boolean }) => {
 		let qry = supabase.from('notes').select('*', { count: 'exact', head: true });
+		qry = qry.neq('visibility', 'private');
 		if (scope.department) qry = qry.eq('department_id', scope.department);
 		if (scope.communityOnly) qry = qry.eq('visibility', 'community');
 		const { count } = await qry;

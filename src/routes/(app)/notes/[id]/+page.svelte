@@ -96,6 +96,13 @@
 		</div>
 	{/if}
 
+	{#if data.notice === 'private' || data.notice === 'shared'}
+		<div class="flex items-center gap-2 rounded-xl border-2 border-ink bg-[#EEF2FF] px-4 py-2.5 text-sm font-semibold">
+			<CheckCircle2 size={17} />
+			{data.notice === 'private' ? 'This note is now private. Only you can see it.' : 'Sharing updated. Others can now find this note.'}
+		</div>
+	{/if}
+
 	{#if note.revision_of}
 		<div class="flex flex-wrap items-center gap-2 rounded-xl border-2 border-ink bg-[#EEF2FF] px-4 py-2.5 text-[0.78rem] font-semibold">
 			<History size={15} class="text-violet" />
@@ -118,7 +125,11 @@
 	<header class="flex flex-col gap-4">
 		<div class="flex flex-wrap items-center gap-2">
 			<Badge status={note.status} origin={note.origin} />
-			{#if note.visibility === 'department'}
+			{#if note.visibility === 'private'}
+				<span class="badge border-ink !bg-slate-200 !text-slate-900" title="Only you can see this note">
+					🙈 Private · only you
+				</span>
+			{:else if note.visibility === 'department'}
 				<span class="badge border-ink !bg-amber-100 !text-amber-950" title="Visible only to {note.department?.name ?? 'department'} students">
 					🔒 {note.department?.short_name ?? 'Department'} only
 				</span>
@@ -274,6 +285,18 @@
 					</p>
 				{/if}
 			</div>
+
+			{#if data.isAuthor}
+				<div class="card p-4">
+					<p class="kicker !text-[0.6rem]">Who can see this</p>
+					<form method="POST" action="?/visibility" class="mt-2 flex flex-col gap-2">
+						<button name="visibility" value="private" class="btn btn-sm w-full {note.visibility === 'private' ? 'btn-primary' : 'btn-secondary'}">🙈 Keep it private</button>
+						<button name="visibility" value="department" class="btn btn-sm w-full {note.visibility === 'department' ? 'btn-primary' : 'btn-secondary'}">🔒 Share with my department</button>
+						<button name="visibility" value="community" class="btn btn-sm w-full {note.visibility === 'community' ? 'btn-primary' : 'btn-secondary'}">🌐 Share with the community</button>
+					</form>
+					<p class="mt-2 text-[0.65rem] leading-relaxed text-ink-faint">You can change this any time.</p>
+				</div>
+			{/if}
 
 			<div class="card p-4">
 				<p class="kicker !text-[0.6rem]">Note details</p>

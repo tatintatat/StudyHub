@@ -65,7 +65,7 @@
 	const topics = $derived(data.taxonomy.topics.filter((item) => item.subject_id === subject));
 	let contentText = $state(untrack(() => val('content', data.revision?.content ?? '')));
 	const contentValue = $derived(contentText);
-	const visibilityValue = $derived(val('visibility', data.revision?.visibility ?? 'community'));
+	const visibilityValue = $derived(val('visibility', data.revision?.visibility ?? 'private'));
 	const departmentColor = $derived(data.enrolledDepartment?.color || DEFAULT_NOTE_COLOR);
 
 	function onDepartmentChange() {
@@ -350,6 +350,20 @@
 						<input
 							type="radio"
 							name="visibility"
+							value="private"
+							class="peer sr-only"
+							checked={visibilityValue === 'private'}
+						/>
+						<span
+							class="inline-flex min-h-10 items-center gap-2 rounded-lg border-2 border-ink bg-white px-3.5 text-sm font-bold transition hover:bg-paper-card peer-checked:bg-volt peer-checked:shadow-[3px_3px_0_var(--color-ink)] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink"
+						>
+							<Lock size={15} strokeWidth={2.2} aria-hidden="true" /> Only me
+						</span>
+					</label>
+					<label class="cursor-pointer">
+						<input
+							type="radio"
+							name="visibility"
 							value="community"
 							class="peer sr-only"
 							checked={visibilityValue === 'community'}
@@ -378,7 +392,7 @@
 				</fieldset>
 				<span class="hidden sm:block"></span>
 				<p class="text-[0.8125rem] leading-relaxed text-ink-soft">
-					Community notes appear on every department's Community board. Department-only notes stay with
+					Private notes are only visible to you; you can share them later from the note page. Community notes appear on every department's Community board. Department-only notes stay with
 					{data.enrolledDepartment?.name ?? 'your department'}. Notes can't be posted to another department's board.
 				</p>
 

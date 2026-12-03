@@ -33,6 +33,7 @@
 	const color = $derived(note.department?.color || DEFAULT_NOTE_COLOR);
 	const departmentName = $derived(note.department?.short_name ?? 'Community');
 	const isDepartmentOnly = $derived(note.visibility === 'department');
+	const isPrivate = $derived(note.visibility === 'private');
 	const meta = $derived(
 		[note.subject?.name, yearLabel(note.year_level), semesterLabel(note.semester)]
 			.filter((part) => part && part !== '—')
@@ -78,9 +79,12 @@
 			</span>
 			<span
 				class="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-ink-mid"
-				title={isDepartmentOnly ? `Only visible to ${departmentName} students` : 'Visible to every department'}
+				title={isPrivate ? 'Only you can see this note' : isDepartmentOnly ? `Only visible to ${departmentName} students` : 'Visible to every department'}
 			>
-				{#if isDepartmentOnly}
+				{#if isPrivate}
+					<Lock size={14} strokeWidth={2} aria-hidden="true" />
+					Private
+				{:else if isDepartmentOnly}
 					<Lock size={14} strokeWidth={2} aria-hidden="true" />
 					{departmentName} only
 				{:else}

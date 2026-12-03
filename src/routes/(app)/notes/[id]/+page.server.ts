@@ -34,6 +34,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 			.select(NOTE_CARD_SELECT)
 			.eq('subject_id', note.subject_id)
 			.neq('id', note.id)
+			.neq('visibility', 'private')
 			.eq('status', 'verified')
 			.order('downloads', { ascending: false })
 			.limit(4),
@@ -43,6 +44,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 					.select(NOTE_CARD_SELECT)
 					.overlaps('keywords', note.keywords)
 					.neq('id', note.id)
+					.neq('visibility', 'private')
 					.eq('status', 'verified')
 					.limit(4)
 			: Promise.resolve({ data: [] }),
@@ -104,6 +106,29 @@ export const actions: Actions = {
 
 		if (reportError) return fail(400, { reportError: 'Could not send the report. Try again.' });
 		return { reportSuccess: true };
+	},
+
+	/** Author-only: keep a note private, or share it with the department / community. */
+	visibility: async ({ request, locals, params }) => {
+		const form = await request.formData();
+		const next = String(form.get('visibility') ?? '');
+		if (next !== 'private' && next !== 'department' && next !== 'community') {
+			return fail(400, { actionError: 'Choose who can see this note.' });
+		}
+		const { data: updated, error: updateError } = await locals.supabase
+			.from('notes')
+			.update({ visibility: next })
+			.eq('id', params.id)
+			.eq('author_id', locals.user!.id)
+			.select('id')
+			.maybeSingle();
+		if (updateError || !updated) {
+			return fail(400, {
+				actionError: 'Could not change who sees this note. Notes verified by a moderator must be revised instead.'
+			});
+		}
+		if (String(form.get('back') ?? '') === 'mine') redirect(303, `/notes/mine?changed=${next}`);
+		redirect(303, `/notes/${params.id}?notice=${next === 'private' ? 'private' : 'shared'}`);
 	},
 
 	delete: async ({ locals, params }) => {

@@ -53,7 +53,7 @@ export const actions: Actions = {
 		const title = String(form.get('title') ?? '').trim();
 		const summary = String(form.get('summary') ?? '').trim();
 		const content = String(form.get('content') ?? '').trim();
-		const visibility = String(form.get('visibility') ?? 'community');
+		const visibility = String(form.get('visibility') ?? 'private');
 		const yearLevel = Number.parseInt(String(form.get('year_level') ?? ''), 10) || null;
 		const semester = Number.parseInt(String(form.get('semester') ?? ''), 10) || null;
 		const keywordsInput = String(form.get('keywords') ?? '').trim();
@@ -88,7 +88,7 @@ export const actions: Actions = {
 		if (content.length < 80 && (!(file instanceof File) || file.size === 0)) {
 			return fail(400, { error: 'Add at least a short note body or attach a file.', ...values });
 		}
-		if (visibility !== 'community' && visibility !== 'department') {
+		if (visibility !== 'community' && visibility !== 'department' && visibility !== 'private') {
 			return fail(400, { error: 'Choose a valid visibility.', ...values });
 		}
 		if (sourceUrlRaw.length > 500) {
