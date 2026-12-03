@@ -2,7 +2,6 @@
 	import type { PageData, ActionData } from './$types';
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
-	import PageHeader from '$lib/components/PageHeader.svelte';
 	import {
 		AlertCircle,
 		BookOpenCheck,
@@ -17,7 +16,8 @@
 		Sparkles,
 		StickyNote,
 		Wand2,
-		X
+		X,
+		Zap
 	} from '@lucide/svelte';
 	import { formatDate, studyKindLabel } from '$lib/utils';
 
@@ -74,6 +74,16 @@
 	);
 	const canGenerate = $derived(selected.length > 0 || ownNotes.trim().length >= 80);
 
+	const wordCount = $derived(
+		selectedNotes.reduce(
+			(sum, note) => sum + ((note as { content_text?: string | null }).content_text ?? note.summary ?? '').split(/\s+/).filter(Boolean).length,
+			0
+		) + ownNotes.split(/\s+/).filter(Boolean).length
+	);
+	const stepTwoDone = $derived(selected.length > 0 || ownNotes.trim().length >= 80);
+	const kindLabel = $derived(studyKindLabel(kind));
+	const KindIcon = $derived(kinds.find((item) => item.id === kind)?.icon ?? Sparkles);
+
 	function onDepartmentChange() {
 		subject = '';
 		topic = '';
@@ -92,25 +102,33 @@
 	}
 </script>
 
-<svelte:head><title>AI Study Assistant · StudyHub</title></svelte:head>
+<svelte:head><title>AI Study Lab · StudyHub</title></svelte:head>
 
-<div class="page-stack">
-	<PageHeader
-		kicker="AI study assistant"
-		title="Turn notes into study material"
-		description="Choose the notes you trust, add your own context, and generate a reviewer, summary, keyword list or practice quiz. Nothing is generated from thin air — every output is assembled from the sources you pick."
-	>
-		<a href="/study/history" class="btn btn-secondary">Generation history</a>
-	</PageHeader>
-
-	<div class="flex items-start gap-2 rounded-xl border-2 border-ink bg-[#EEF2FF] px-4 py-3">
-		<Sparkles size={17} class="mt-0.5 shrink-0 text-violet" />
-		<p class="text-[0.8rem] leading-relaxed text-ink-soft">
-			<strong class="text-ink">How this works:</strong> the assistant uses an extractive engine on your selected notes. It
-			does not browse the web or invent sources. Outputs are labeled <strong class="text-violet">AI Generated</strong> and
-			should be checked against your class discussion.
-		</p>
-	</div>
+<div class="lab page-stack" data-kind={kind}>
+	<!-- Hero: a small machine that feeds paper in and prints study material out -->
+	<section class="lab-hero">
+		<div class="relative z-10 flex flex-col gap-3">
+			<p class="lab-kicker"><i></i> AI study lab</p>
+			<h1 class="display text-[2rem] leading-[1.05] text-white sm:text-5xl">Feed it notes.<br />Get study material back.</h1>
+			<p class="max-w-[560px] text-[0.95rem] leading-relaxed text-[#bcd6ff]">
+				Pick your sources, choose what to build, and the lab assembles it from your notes only. Nothing is made up from outside them.
+			</p>
+			<div class="mt-1 flex flex-wrap gap-2">
+				<span class="lab-chip"><Zap size={13} /> mode <b>{kindLabel}</b></span>
+				<span class="lab-chip">sources <b>{selected.length}</b>/8</span>
+				<span class="lab-chip">≈ <b>{wordCount.toLocaleString()}</b> words</span>
+				<a href="/study/history" class="lab-chip !no-underline hover:!bg-white/15">History →</a>
+			</div>
+		</div>
+		<div class="lab-core" aria-hidden="true">
+			<span class="feed" style="--d:0s;--y:-26px;--r:-12deg"></span>
+			<span class="feed" style="--d:1.05s;--y:18px;--r:9deg"></span>
+			<span class="feed" style="--d:2.1s;--y:-4px;--r:-4deg"></span>
+			<span class="ring"></span>
+			<span class="core"><Sparkles size={30} /></span>
+			<span class="out"><i style="--d:0s"></i><i style="--d:.12s"></i><i style="--d:.24s"></i></span>
+		</div>
+	</section>
 
 	{#if data.error}
 		<div class="rounded-xl border-2 border-[#B42318] bg-[#FFF1EF] px-4 py-3 text-sm text-[#8f1c12]">{data.error}</div>
@@ -120,6 +138,12 @@
 			<AlertCircle size={17} class="mt-0.5 shrink-0" /> {form.error}
 		</div>
 	{/if}
+
+	<ol class="lab-steps" aria-label="Progress">
+		<li class="lab-step" data-done="true"><span class="n">1</span><span>Choose a mode</span></li>
+		<li class="lab-step" data-done={stepTwoDone}><span class="n">2</span><span>Pick sources</span></li>
+		<li class="lab-step" data-done={stepTwoDone}><span class="n">3</span><span>Build</span></li>
+	</ol>
 
 	<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
 		<form
@@ -134,31 +158,26 @@
 				};
 			}}
 		>
+			<!-- 1 · mode -->
 			<section class="card p-4 sm:p-5">
-				<div class="flex items-center gap-2">
-					<span class="flex h-7 w-7 items-center justify-center rounded border-2 border-ink bg-volt font-mono text-[0.7rem] font-bold">1</span>
-					<h2 class="font-display text-lg font-extrabold">What should we build?</h2>
-				</div>
-				<div class="mt-3 grid gap-2 sm:grid-cols-2">
+				<h2 class="font-display text-lg font-extrabold">What should the lab build?</h2>
+				<div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
 					{#each kinds as option (option.id)}
-						<label
-							class="flex cursor-pointer items-start gap-2.5 rounded-xl border-2 border-ink/25 bg-paper p-3 transition has-[:checked]:border-ink has-[:checked]:bg-volt-soft has-[:checked]:shadow-[3px_3px_0_#2F4FD8]"
-						>
-							<input type="radio" name="kind" value={option.id} bind:group={kind} class="mt-1 h-4 w-4 accent-[#08183A]" />
-							<span class="min-w-0">
-								<span class="flex items-center gap-1.5 text-[0.82rem] font-bold"><option.icon size={15} /> {option.label}</span>
-								<span class="mt-0.5 block text-[0.7rem] leading-snug text-ink-soft">{option.text}</span>
-							</span>
+						<label class="mode-tile">
+							<input type="radio" name="kind" value={option.id} bind:group={kind} class="sr-only" />
+							<span class="ico"><option.icon size={18} /></span>
+							<span class="text-[0.88rem] font-bold leading-tight">{option.label}</span>
+							<span class="text-[0.72rem] leading-snug text-ink-soft">{option.text}</span>
 						</label>
 					{/each}
 				</div>
 			</section>
 
+			<!-- 2 · sources -->
 			<section class="card p-4 sm:p-5">
-				<div class="flex items-center gap-2">
-					<span class="flex h-7 w-7 items-center justify-center rounded border-2 border-ink bg-[#BFE0FF] font-mono text-[0.7rem] font-bold">2</span>
-					<h2 class="font-display text-lg font-extrabold">Choose your source notes</h2>
-					<span class="ml-auto chip chip-soft !min-h-6 !text-[0.66rem]">{selected.length} / 8 selected</span>
+				<div class="flex flex-wrap items-center gap-2">
+					<h2 class="font-display text-lg font-extrabold">Choose your sources</h2>
+					<span class="chip chip-soft ml-auto !min-h-6 !text-[0.66rem]">{selected.length} / 8 selected</span>
 				</div>
 
 				<div class="mt-3 grid gap-2 sm:grid-cols-3">
@@ -199,27 +218,30 @@
 
 				<div class="mt-2 flex items-center justify-between text-[0.68rem]">
 					<span class="text-ink-soft">{visibleNotes.length} notes shown</span>
-					<span class="flex gap-2">
+					<span class="flex gap-3">
 						<button type="button" class="font-bold text-violet hover:underline" onclick={selectVisible}>Select visible</button>
 						{#if selected.length}<button type="button" class="font-bold text-ink-soft hover:underline" onclick={clearSelected}>Clear all</button>{/if}
 					</span>
 				</div>
 
-				<div class="scroll-thin mt-2 max-h-[21rem] overflow-y-auto rounded-xl border-2 border-ink bg-paper">
+				<div class="scroll-thin mt-2 max-h-[24rem] overflow-y-auto rounded-xl border-2 border-dashed border-ink/30 bg-paper p-2">
 					{#if visibleNotes.length}
-						{#each visibleNotes as note, index (note.id)}
-							<label class="flex cursor-pointer items-start gap-2.5 border-b border-dashed border-ink/15 p-3 transition last:border-0 hover:bg-volt-soft/40 has-[:checked]:bg-volt-soft/60">
-								<input type="checkbox" name="note_ids" value={note.id} bind:group={selected} class="mt-0.5 h-4 w-4 shrink-0 accent-[#08183A]" />
-								<span class="min-w-0 flex-1">
-									<span class="flex items-center gap-1.5 font-mono text-[0.58rem] uppercase tracking-[0.06em] text-ink-faint">
-										{note.subject?.code ?? 'Note'} {#if note.topic}<span>· {note.topic.name}</span>{/if}
+						<div class="grid gap-2 sm:grid-cols-2">
+							{#each visibleNotes as note (note.id)}
+								<label class="src-sheet">
+									<input type="checkbox" name="note_ids" value={note.id} bind:group={selected} class="sr-only" />
+									<span class="box" aria-hidden="true">✓</span>
+									<span class="min-w-0 flex-1">
+										<span class="flex flex-wrap items-center gap-1.5 font-mono text-[0.58rem] uppercase tracking-[0.06em] text-ink-faint">
+											{note.subject?.code ?? 'Note'}{#if note.topic}<span>· {note.topic.name}</span>{/if}
+											{#if note.visibility === 'private'}<span class="rounded bg-slate-200 px-1 text-slate-800">private</span>{/if}
+										</span>
+										<span class="mt-0.5 block text-[0.82rem] font-bold leading-snug">{note.title}</span>
+										<span class="mt-0.5 line-clamp-2 block text-[0.7rem] text-ink-soft">{note.summary}</span>
 									</span>
-									<span class="mt-0.5 block text-[0.8rem] font-bold leading-snug">{note.title}</span>
-									<span class="mt-0.5 line-clamp-1 block text-[0.68rem] text-ink-soft">{note.summary}</span>
-								</span>
-								<span class="shrink-0 font-mono text-[0.58rem] text-ink-faint">{String(index + 1).padStart(2, '0')}</span>
-							</label>
-						{/each}
+								</label>
+							{/each}
+						</div>
 					{:else}
 						<div class="p-6 text-center">
 							<p class="text-sm font-bold">No notes match those filters</p>
@@ -245,18 +267,16 @@
 				{/if}
 			</section>
 
+			<!-- 3 · context & options -->
 			<section class="card p-4 sm:p-5">
-				<div class="flex items-center gap-2">
-					<span class="flex h-7 w-7 items-center justify-center rounded border-2 border-ink bg-[#BDEBCB] font-mono text-[0.7rem] font-bold">3</span>
-					<h2 class="font-display text-lg font-extrabold">Add your own context</h2>
-				</div>
+				<h2 class="font-display text-lg font-extrabold">Add context and tune it</h2>
 				<p class="mt-1 text-[0.76rem] leading-relaxed text-ink-soft">
-					Paste notes from the lecture, a correction from your instructor, or anything the community notes missed.
+					Paste lecture notes or an instructor's correction. It is used only for this build.
 				</p>
 
 				<div class="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px]">
 					<label class="flex flex-col">
-						<span class="label">Attached notes (optional)</span>
+						<span class="label">Your own notes (optional)</span>
 						<textarea class="textarea min-h-[7rem]" name="own_notes" rows="5" bind:value={ownNotes} placeholder="Paste your own notes here. They are used only for this generation."></textarea>
 					</label>
 					<div class="flex flex-col gap-3">
@@ -311,69 +331,92 @@
 				</div>
 			</section>
 
-			<div class="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
-				<p class="flex items-center gap-1.5 text-[0.7rem] text-ink-soft">
-					<Lightbulb size={13} /> Outputs are saved to your generation history.
-				</p>
-				<button type="submit" class="btn btn-primary btn-lg" disabled={submitting || !canGenerate}>
+			<!-- Build dock: always within reach, shows what will happen -->
+			<div class="build-dock">
+				<div class="min-w-[9rem] flex-1">
+					<p class="flex items-center gap-1.5 text-[0.78rem] font-bold">
+						<KindIcon size={15} />
+						{kindLabel}
+						<span class="font-mono text-[0.66rem] font-semibold text-ink-soft">· {selected.length} source{selected.length === 1 ? '' : 's'} · ≈{wordCount.toLocaleString()} words</span>
+					</p>
+					<div class="dock-meter mt-1.5" role="progressbar" aria-label="Sources selected" aria-valuemin="0" aria-valuemax="8" aria-valuenow={selected.length}>
+						<i style="width:{Math.max(canGenerate ? 12 : 0, (selected.length / 8) * 100)}%"></i>
+					</div>
+				</div>
+				<button type="submit" class="btn btn-primary btn-lg w-full sm:w-auto" disabled={submitting || !canGenerate}>
 					{#if submitting}
-						<LoaderCircle size={17} class="animate-spin" /> Building your material…
+						<LoaderCircle size={17} class="animate-spin" /> Building…
 					{:else}
-						<Wand2 size={17} /> Generate {studyKindLabel(kind).toLowerCase()}
+						<Wand2 size={17} /> Generate {kindLabel.toLowerCase()}
 					{/if}
 				</button>
 			</div>
+			{#if !canGenerate}
+				<p class="-mt-2 flex items-center gap-1.5 text-[0.72rem] text-ink-soft">
+					<Lightbulb size={13} /> Pick at least one note, or paste 80+ characters of your own.
+				</p>
+			{/if}
 		</form>
 
 		<aside class="flex flex-col gap-4">
-			<section class="card overflow-hidden">
-				<div class="flex items-center gap-2 border-b-2 border-ink bg-[#EEF2FF] px-4 py-2.5">
-					<Sparkles size={16} class="text-violet" />
-					<h2 class="font-display text-base font-extrabold">Recent generations</h2>
-				</div>
-				{#if data.recent.length}
-					<ul class="flex flex-col divide-y divide-dashed divide-ink/15">
+			<section>
+				<p class="lab-kicker !text-ink-mid mb-2"><i></i> Recent builds</p>
+				<div class="lab-log">
+					{#if data.recent.length}
 						{#each data.recent as generation (generation.id)}
-							<li>
-								<a href="/study/{generation.id}" class="block px-4 py-2.5 hover:bg-paper-deep/60">
-									<span class="flex items-center gap-1.5">
-										<span class="badge badge-ai !px-1 !py-0 !text-[0.52rem]">AI</span>
-										<span class="font-mono text-[0.58rem] uppercase tracking-[0.06em] text-ink-faint">{studyKindLabel(generation.kind)}</span>
-									</span>
-									<span class="mt-1 block text-[0.77rem] font-bold leading-snug">{generation.title}</span>
-									<span class="block text-[0.64rem] text-ink-faint">
-										{generation.subject?.code ?? ''} · {formatDate(generation.created_at)}
-									</span>
-								</a>
-							</li>
+							<a href="/study/{generation.id}">
+								<span class="text-[#4dd8ff]">▸ {studyKindLabel(generation.kind)}</span>
+								<span class="mt-0.5 block font-semibold leading-snug text-white">{generation.title}</span>
+								<span class="block text-[0.62rem] text-[#8fb4e8]">{generation.subject?.code ?? ''} · {formatDate(generation.created_at)}</span>
+							</a>
 						{/each}
-					</ul>
-					<a href="/study/history" class="flex items-center justify-between border-t-2 border-ink px-4 py-2.5 text-[0.72rem] font-bold hover:bg-paper-deep">View all history →</a>
-				{:else}
-					<div class="p-4 text-center">
-						<StickyNote size={22} class="mx-auto text-ink-faint" />
-						<p class="mt-2 text-sm font-bold">Nothing generated yet</p>
-						<p class="mt-1 text-[0.72rem] text-ink-soft">Your reviewers and quizzes will appear here.</p>
-					</div>
-				{/if}
+						<a href="/study/history" class="!border-0 font-bold text-[#4dd8ff]">view all history<span class="cursor"></span></a>
+					{:else}
+						<div class="px-4 py-5 text-[0.72rem]">
+							<p class="font-bold text-white">▸ nothing built yet</p>
+							<p class="mt-1 text-[#8fb4e8]">Your reviewers and quizzes will show up here<span class="cursor"></span></p>
+						</div>
+					{/if}
+				</div>
 			</section>
 
-			<section class="rounded-xl border-2 border-ink bg-[#DCEAFF] p-4">
+			<section class="rounded-xl border-2 border-ink bg-[var(--lab-soft)] p-4 transition-colors">
 				<p class="flex items-center gap-1.5 text-[0.8rem] font-bold"><ListChecks size={15} /> Get better output</p>
 				<ul class="mt-2 flex list-disc flex-col gap-1.5 pl-4 text-[0.72rem] leading-relaxed text-ink-soft">
-					<li>Pick 2–4 focused notes instead of an entire subject.</li>
-					<li>Add your instructor's corrections in attached notes.</li>
-					<li>Use the focus field for the exact exam topic.</li>
+					<li>Pick 2–4 focused notes instead of a whole subject.</li>
+					<li>Add your instructor's corrections in your own notes.</li>
+					<li>Use focus terms for the exact exam topic.</li>
 					<li>Take the quiz twice; review only the misses.</li>
 				</ul>
 			</section>
 
 			<div class="rounded-xl border-2 border-ink bg-paper-card p-4">
-				<p class="flex items-center gap-1.5 text-[0.78rem] font-bold"><CheckCircle2 size={15} /> Your sources stay yours</p>
+				<p class="flex items-center gap-1.5 text-[0.78rem] font-bold"><CheckCircle2 size={15} /> Private by default</p>
 				<p class="mt-1 text-[0.7rem] leading-relaxed text-ink-soft">
-					Generations are private to your account. Source notes are stored as references so you can trace every claim.
+					Outputs are labeled <strong class="text-violet">AI Generated</strong>, are visible only to you, and are built with a rule-based engine that never leaves this site. Check them against your class discussion.
 				</p>
 			</div>
 		</aside>
 	</div>
 </div>
+
+{#if submitting}
+	<div class="lab-run lab" data-kind={kind} role="status" aria-live="polite">
+		<div class="lab-run-card">
+			<div class="run-scene" aria-hidden="true">
+				<span class="sheet" style="--d:0s"></span>
+				<span class="sheet" style="--d:.8s"></span>
+				<span class="sheet" style="--d:1.6s"></span>
+				<span class="scanner"></span>
+				<span class="result"><i style="--d:0s"></i><i style="--d:.15s"></i><i style="--d:.3s"></i></span>
+			</div>
+			<p class="font-display text-xl font-extrabold text-white">Building your {kindLabel.toLowerCase()}</p>
+			<div class="run-status mt-2">
+				<span style="--d:0s">▸ reading your sources…</span>
+				<span style="--d:2s">▸ extracting key terms…</span>
+				<span style="--d:4s">▸ writing the questions…</span>
+				<span style="--d:6s">▸ checking every answer…</span>
+			</div>
+		</div>
+	</div>
+{/if}
