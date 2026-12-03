@@ -309,87 +309,32 @@
 	}
 
 	/* ───────────── Surfaces: sheets of paper ───────────── */
-	.card {
+.card {
 		position: relative;
 		border: 2px solid var(--color-ink);
 		border-radius: 14px;
 		background: var(--color-paper-card);
-		/* A pile of loose sheets underneath: each is a fill + a 2px ink edge. */
-		--s1x: 3px;
-		--s1y: 4px;
-		--s2x: -3px;
-		--s2y: 8px;
-		--sheet-1: var(--color-paper-card);
-		--sheet-2: var(--accent-sheet, #dbe8ff);
+		/* A neat stack of pages behind the top sheet, stepping down-left. */
+		--d: 4px;
+		--fold: 18px;
+		--sheet-1: var(--color-paper-white);
+		--sheet-2: var(--color-paper-card);
+		--sheet-3: var(--accent-sheet, #dbe8ff);
 		box-shadow:
-			var(--s1x) var(--s1y) 0 0 var(--sheet-1),
-			var(--s1x) var(--s1y) 0 2px var(--color-ink),
-			var(--s2x) var(--s2y) 0 0 var(--sheet-2),
-			var(--s2x) var(--s2y) 0 2px var(--color-ink);
+			calc(var(--d) * -1) var(--d) 0 0 var(--sheet-1),
+			calc(var(--d) * -1) var(--d) 0 2px var(--color-ink),
+			calc(var(--d) * -2) calc(var(--d) * 2) 0 0 var(--sheet-2),
+			calc(var(--d) * -2) calc(var(--d) * 2) 0 2px var(--color-ink),
+			calc(var(--d) * -3) calc(var(--d) * 3) 0 0 var(--sheet-3),
+			calc(var(--d) * -3) calc(var(--d) * 3) 0 2px var(--color-ink),
+			calc(var(--d) * -3 - 4px) calc(var(--d) * 3 + 7px) 12px -3px rgba(8, 24, 58, 0.28);
 		transition:
 			transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
 			box-shadow 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 		animation: sheets-settle 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 280ms backwards;
 	}
-	/* Every other sheet leans the other way so a grid never looks stamped. */
-	.card:nth-of-type(even) {
-		--s1x: -3px;
-		--s2x: 4px;
-	}
-	.card:nth-of-type(3n) {
-		--s1y: 5px;
-		--s2y: 10px;
-		--sheet-1: var(--accent-sheet, #dbe8ff);
-		--sheet-2: var(--color-paper-card);
-	}
-	/* Small row cards only get one sheet so lists stay tight. */
-	.card.p-3,
-	.card.p-3\.5 {
-		--s1y: 3px;
-		--s2x: 0px;
-		--s2y: 0px;
-		--sheet-2: transparent;
-	}
-	.card.p-3,
-	.card.p-3\.5 {
-		box-shadow:
-			var(--s1x) var(--s1y) 0 0 var(--sheet-1),
-			var(--s1x) var(--s1y) 0 2px var(--color-ink);
-	}
-	/* Shuffle: the pile fans out and the top sheet lifts. */
-	@media (hover: hover) {
-		.card:hover,
-		.card:focus-within {
-			--s1x: 7px;
-			--s1y: 7px;
-			--s2x: -7px;
-			--s2y: 12px;
-			transform: translate(-2px, -3px) rotate(-0.35deg);
-		}
-		.card:nth-of-type(even):hover,
-		.card:nth-of-type(even):focus-within {
-			--s1x: -7px;
-			--s2x: 8px;
-			transform: translate(2px, -3px) rotate(0.35deg);
-		}
-	}
-	.card:active {
-		--s1x: 1px;
-		--s1y: 2px;
-		--s2x: -1px;
-		--s2y: 3px;
-		transform: translate(1px, 2px);
-	}
-	.card-raised {
-		box-shadow: var(--shadow-pop);
-	}
-
-	/* Dog-ear: the top-right corner folds over when a sheet is hovered. */
-	.card-hover,
-	.paper-fold {
-		--fold: 0px;
-	}
-	.card-hover::after,
+	/* Dog-ear: the top-right corner of every page is folded over. */
+	.card::after,
 	.paper-fold::after {
 		content: '';
 		position: absolute;
@@ -398,20 +343,53 @@
 		width: var(--fold);
 		height: var(--fold);
 		border-top-right-radius: 12px;
-		background: linear-gradient(225deg, var(--color-paper) 0 50%, #a9d4ff 50% 100%);
-		box-shadow: -3px 3px 6px -2px rgba(8, 24, 58, 0.35);
+		background: linear-gradient(
+			225deg,
+			var(--color-paper) 0 46%,
+			var(--color-ink) 46% 54%,
+			var(--color-paper-white) 54% 100%
+		);
+		box-shadow: -3px 3px 6px -2px rgba(8, 24, 58, 0.3);
 		pointer-events: none;
 		transition:
-			width 220ms cubic-bezier(0.22, 1, 0.36, 1),
-			height 220ms cubic-bezier(0.22, 1, 0.36, 1);
+			width 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+			height 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
 	}
-	.card-hover:hover,
-	.card-hover:focus-within,
-	.paper-fold:hover,
-	.paper-fold:focus-within {
+	/* Small row cards: a shorter stack so lists stay tight. */
+	.card.p-3,
+	.card.p-3\.5 {
+		--d: 3px;
+		--fold: 14px;
+	}
+	/* Shuffle: the pages fan out and the top sheet lifts. */
+	@media (hover: hover) {
+		.card:hover,
+		.card:focus-within {
+			--d: 7px;
+			--fold: 30px;
+			transform: translate(3px, -4px) rotate(0.3deg);
+		}
+		.card.p-3:hover,
+		.card.p-3\.5:hover,
+		.card.p-3:focus-within,
+		.card.p-3\.5:focus-within {
+			--d: 5px;
+			--fold: 22px;
+		}
+	}
+	.card:active {
+		--d: 1px;
+		transform: translate(-1px, 2px);
+	}
+		.paper-fold {
+		--fold: 18px;
+	}
+	.paper-fold:hover {
 		--fold: 30px;
 	}
-	
+	.card-raised {
+		box-shadow: var(--shadow-pop);
+	}
 
 	.paper-panel {
 		border: 2px solid var(--color-ink);
@@ -667,7 +645,8 @@
 
 	/* A note is a sheet of paper with a coloured header band. */
 	.note-sticky {
-		--fold: 0px;
+		--fold: 18px;
+		--d: 4px;
 		position: relative;
 		display: flex;
 		flex-direction: column;
@@ -680,11 +659,18 @@
 		background:
 			linear-gradient(180deg, color-mix(in srgb, var(--note-color, #bfe9ff) 30%, white), #fbfdff 52%),
 			#fbfdff;
-		box-shadow: var(--shadow-note);
+		box-shadow:
+			calc(var(--d) * -1) var(--d) 0 0 #ffffff,
+			calc(var(--d) * -1) var(--d) 0 2px var(--color-ink),
+			calc(var(--d) * -2) calc(var(--d) * 2) 0 0 var(--color-paper-card),
+			calc(var(--d) * -2) calc(var(--d) * 2) 0 2px var(--color-ink),
+			calc(var(--d) * -3) calc(var(--d) * 3) 0 0 color-mix(in srgb, var(--note-color, #bfe9ff) 45%, white),
+			calc(var(--d) * -3) calc(var(--d) * 3) 0 2px var(--color-ink),
+			calc(var(--d) * -3 - 4px) calc(var(--d) * 3 + 7px) 12px -3px rgba(8, 24, 58, 0.28);
 		transform: rotate(var(--note-rot, 0deg));
 		transition:
-			transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-			box-shadow 220ms ease;
+			transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+			box-shadow 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 	}
 	/* ruled-paper lines */
 	.note-sticky::before {
@@ -712,8 +698,8 @@
 	.note-sticky:hover,
 	.note-sticky:focus-within {
 		--fold: 28px;
-		transform: rotate(0deg) translateY(-6px) scale(1.02);
-		box-shadow: var(--shadow-note-lift);
+		--d: 7px;
+		transform: rotate(0deg) translate(3px, -5px);
 		z-index: 5;
 	}
 	.sticky-flat {
@@ -1321,7 +1307,10 @@
 			0 0 0 0 var(--sheet-1),
 			0 0 0 2px var(--color-ink),
 			0 0 0 0 var(--sheet-2),
-			0 0 0 2px var(--color-ink);
+			0 0 0 2px var(--color-ink),
+			0 0 0 0 var(--sheet-3),
+			0 0 0 2px var(--color-ink),
+			0 0 0 0 transparent;
 	}
 }
 
