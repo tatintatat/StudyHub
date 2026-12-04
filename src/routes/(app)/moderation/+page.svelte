@@ -15,6 +15,7 @@
 		Lightbulb,
 		MessageSquareWarning,
 		ShieldCheck,
+		Sparkles,
 		StickyNote,
 		Trash2,
 		XCircle
@@ -197,6 +198,12 @@
 								<span>{readingTime(note.content)}</span>
 							</div>
 						</div>
+
+						{#if note.moderator_note?.startsWith('Held for review by the automatic check')}
+							<p class="flex items-start gap-2 border-t-2 border-ink bg-[#FFF8E1] px-4 py-2.5 text-[0.74rem] font-semibold leading-snug">
+								<Sparkles size={14} class="mt-0.5 shrink-0 text-violet" /> {note.moderator_note}
+							</p>
+						{/if}
 
 						<details class="group border-t-2 border-ink">
 							<summary class="flex cursor-pointer list-none items-center justify-between gap-2 bg-[#DCEAFF] px-4 py-2.5 text-[0.76rem] font-bold hover:bg-paper-deep [&::-webkit-details-marker]:hidden">

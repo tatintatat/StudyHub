@@ -264,3 +264,15 @@ In Supabase → Database → Replication, make sure `messages` is in the `supaba
 - Education stats now total *all* focus sessions; sessions can only point at the student's own subjects.
 - Layout data loads in one parallel batch; API routes skip the profile query.
 - `npm test` now works (tsx). Run `supabase/migrations/20261202000000_blue_theme_colors.sql` on an existing database to recolour departments.
+
+
+## AI content check (optional)
+
+When a student shares a note (community or department), a Gemini model checks that it is appropriate and educational.
+Good notes publish immediately. Anything else is held as "Waiting for a moderator" with a short reason, and shows up
+in the existing moderation queue. Private notes are never sent to the AI.
+
+1. Create a free key at https://aistudio.google.com/apikey.
+2. In Vercel: Settings → Environment Variables → add `GEMINI_API_KEY`, then redeploy.
+3. Without the key, notes publish as before. If Gemini is down or over quota, notes are held for a moderator
+   (set `AI_REVIEW_ON_ERROR=publish` to let them through instead).

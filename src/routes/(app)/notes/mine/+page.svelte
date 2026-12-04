@@ -18,7 +18,9 @@
 			? 'Moved to private. Only you can see it.'
 			: data.changed === 'community'
 				? 'Shared with the whole community.'
-				: data.changed === 'department'
+				: data.changed === 'held'
+					? 'Saved. A moderator will check it before others can see it.'
+					: data.changed === 'department'
 					? 'Shared with your department.'
 					: ''
 	);

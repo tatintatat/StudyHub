@@ -14,6 +14,7 @@ import {
 import { extensionOf, isSupportedFile } from '../lib/server/extract.js';
 import { cleanAnswers, isUuid } from '../lib/server/guards.js';
 import { checkRateLimit } from '../lib/server/rate-limit.js';
+import { buildReviewInput, heldNote, isHeldNote, parseReview } from '../lib/server/ai-review-core.js';
 import { generateStudy, type StudySource } from '../lib/server/study-engine.js';
 
 describe('StudyHub Academic Engine Tests', () => {
@@ -244,5 +245,35 @@ describe('StudyHub Academic Engine Tests', () => {
 			assert.strictEqual(checkRateLimit(key, 2, 60_000), false);
 			assert.strictEqual(checkRateLimit(`${key}:other`, 2, 60_000), true);
 		});
+	});
+});
+
+describe('AI content review parsing', () => {
+	it('approves only a clean approve verdict', () => {
+		const ok = parseReview('{"verdict":"approve","category":"ok","reason":"Good study notes."}');
+		assert.strictEqual(ok.verdict, 'approve');
+		assert.strictEqual(parseReview('{"verdict":"approve","category":"spam","reason":"x"}').verdict, 'review');
+		assert.strictEqual(parseReview('{"verdict":"review","category":"not_educational","reason":"Memes."}').verdict, 'review');
+	});
+	it('holds anything unreadable for a moderator', () => {
+		assert.strictEqual(parseReview('not json').verdict, 'review');
+		assert.strictEqual(parseReview('').verdict, 'review');
+		assert.strictEqual(parseReview(null).verdict, 'review');
+		assert.strictEqual(parseReview('{"verdict":"yes"}').verdict, 'review');
+	});
+	it('accepts fenced JSON and trims long reasons', () => {
+		const r = parseReview('```json\n{"verdict":"review","category":"spam","reason":"' + 'a'.repeat(400) + '"}\n```');
+		assert.strictEqual(r.verdict, 'review');
+		assert.ok(r.reason.length <= 160);
+	});
+	it('bounds the text sent to the model and marks the body as data', () => {
+		const text = buildReviewInput({ title: 'T', summary: 'S', body: 'x'.repeat(20000) });
+		assert.ok(text.length < 6400);
+		assert.ok(text.includes('<<<NOTE'));
+	});
+	it('recognises held notes by their prefix', () => {
+		assert.strictEqual(isHeldNote(heldNote('Not educational.')), true);
+		assert.strictEqual(isHeldNote('Please fix the typos'), false);
+		assert.strictEqual(isHeldNote(null), false);
 	});
 });

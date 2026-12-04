@@ -6,6 +6,7 @@ import { extractFile, extensionOf, isSupportedFile, MAX_FILE_BYTES, sanitizeFile
 import { keywordTerms } from '$lib/keywords';
 import { noteWriteErrorMessage } from '$lib/server/write-errors';
 import { safeHttpUrl, stripMarkdown } from '$lib/utils';
+import { decidePublish } from '$lib/server/ai-review';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -41,7 +42,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ request, locals, params }) => {
+	default: async (event) => {
+		const { request, locals, params } = event;
 		if (!locals.user) {
 			return fail(401, { error: 'Your session expired. Sign in again, then resubmit the changes.' });
 		}
@@ -206,6 +208,8 @@ export const actions: Actions = {
 					.slice(0, 12)
 			: keywordTerms(`${title} ${summary} ${body}`, 10);
 
+		const decision = await decidePublish(event, { title, summary, body, subject: subjectData.name }, visibility);
+
 		const patch: Record<string, unknown> = {
 			department_id: subjectData.department_id,
 			program_id: subjectData.program_id,
@@ -216,10 +220,10 @@ export const actions: Actions = {
 			content: body,
 			content_text: stripMarkdown(body),
 			visibility,
-			status: 'verified',
+			status: decision.status,
 			verified_at: null,
 			verified_by: null,
-			moderator_note: null,
+			moderator_note: decision.moderatorNote,
 			year_level: yearLevel ?? subjectData.year_level,
 			semester: semester ?? subjectData.semester,
 			keywords,
@@ -248,6 +252,6 @@ export const actions: Actions = {
 			await locals.supabase.storage.from('note-files').remove([current.file_path]);
 		}
 
-		redirect(303, `/notes/${params.id}?notice=edited`);
+		redirect(303, `/notes/${params.id}?notice=${decision.held ? 'held' : 'edited'}`);
 	}
 };

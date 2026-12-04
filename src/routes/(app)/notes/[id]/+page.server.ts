@@ -1,4 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
+import { decidePublish } from '$lib/server/ai-review';
 import type { Actions, PageServerLoad } from './$types';
 import type { Note } from '$lib/types';
 import { NOTE_CARD_SELECT, NOTE_FULL_SELECT, savedNoteIds } from '$lib/server/queries';
@@ -109,15 +110,39 @@ export const actions: Actions = {
 	},
 
 	/** Author-only: keep a note private, or share it with the department / community. */
-	visibility: async ({ request, locals, params }) => {
+	visibility: async (event) => {
+		const { request, locals, params } = event;
 		const form = await request.formData();
 		const next = String(form.get('visibility') ?? '');
 		if (next !== 'private' && next !== 'department' && next !== 'community') {
 			return fail(400, { actionError: 'Choose who can see this note.' });
 		}
+		// Going from private to shared is when the AI check runs.
+		const { data: current } = await locals.supabase
+			.from('notes')
+			.select('title, summary, content_text, visibility, status, subject:subjects(name)')
+			.eq('id', params.id)
+			.eq('author_id', locals.user!.id)
+			.maybeSingle();
+		if (!current) return fail(404, { actionError: 'That note was not found.' });
+		const subjectName = (current.subject as { name?: string } | null)?.name ?? null;
+		const recheck = current.visibility === 'private' || current.status === 'submitted';
+		const decision = recheck
+			? await decidePublish(
+					event,
+					{ title: current.title, summary: current.summary, body: current.content_text ?? '', subject: subjectName },
+					next
+				)
+			: { status: current.status as 'verified' | 'submitted', moderatorNote: undefined, held: false };
+
+		const patch: Record<string, unknown> = { visibility: next };
+		if (recheck) {
+			patch.status = decision.status;
+			patch.moderator_note = decision.moderatorNote;
+		}
 		const { data: updated, error: updateError } = await locals.supabase
 			.from('notes')
-			.update({ visibility: next })
+			.update(patch)
 			.eq('id', params.id)
 			.eq('author_id', locals.user!.id)
 			.select('id')
@@ -127,8 +152,8 @@ export const actions: Actions = {
 				actionError: 'Could not change who sees this note. Notes verified by a moderator must be revised instead.'
 			});
 		}
-		if (String(form.get('back') ?? '') === 'mine') redirect(303, `/notes/mine?changed=${next}`);
-		redirect(303, `/notes/${params.id}?notice=${next === 'private' ? 'private' : 'shared'}`);
+		if (String(form.get('back') ?? '') === 'mine') redirect(303, `/notes/mine?changed=${decision.held ? 'held' : next}`);
+		redirect(303, `/notes/${params.id}?notice=${decision.held ? 'held' : next === 'private' ? 'private' : 'shared'}`);
 	},
 
 	delete: async ({ locals, params }) => {

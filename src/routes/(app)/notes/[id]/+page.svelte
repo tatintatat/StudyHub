@@ -25,7 +25,8 @@
 		ShieldCheck,
 		Sparkles,
 		Trash2,
-		XCircle
+		XCircle,
+		Clock
 	} from '@lucide/svelte';
 	import {
 		citationFor,
@@ -90,6 +91,10 @@
 		<div class="flex items-center gap-2 rounded-xl border-2 border-[#1C7A50] bg-[#EFFBF3] px-4 py-3 text-sm font-semibold text-[#155c3c]">
 			<CheckCircle2 size={17} /> Note published. It is now visible to the community.
 		</div>
+	{:else if data.notice === 'held'}
+		<div class="flex items-center gap-2 rounded-xl border-2 border-ink bg-[#FFF8E1] px-4 py-3 text-sm font-semibold">
+			<Clock size={17} /> Saved. A moderator will check it before other students can see it.
+		</div>
 	{:else if data.notice === 'edited'}
 		<div class="flex items-center gap-2 rounded-xl border-2 border-[#1C7A50] bg-[#EFFBF3] px-4 py-3 text-sm font-semibold text-[#155c3c]">
 			<CheckCircle2 size={17} /> Changes saved and published.
@@ -113,6 +118,18 @@
 
 	{#if form && 'actionError' in form && form.actionError}
 		<div class="rounded-xl border-2 border-[#B42318] bg-[#FFF1EF] px-4 py-3 text-sm font-semibold text-[#8f1c12]">{form.actionError}</div>
+	{/if}
+
+	{#if note.status === 'submitted' && (data.isAuthor || data.canModerate)}
+		<div class="rounded-xl border-2 border-ink bg-[#FFF8E1] p-4" role="status">
+			<p class="flex items-center gap-2 text-sm font-bold"><Clock size={16} /> Waiting for a moderator</p>
+			<p class="mt-1 text-[0.82rem] leading-relaxed text-ink-soft">
+				{#if data.isAuthor}This note is hidden from other students until a moderator approves it. You can still edit it, or make it private.{:else}Held by the automatic check. Approve it from the moderation page.{/if}
+			</p>
+			{#if note.moderator_note}
+				<p class="mt-2 rounded-lg border border-ink/20 bg-white px-3 py-2 text-[0.78rem] text-ink">{note.moderator_note}</p>
+			{/if}
+		</div>
 	{/if}
 
 	{#if note.status === 'rejected' && (data.isAuthor || data.canModerate) && note.moderator_note}

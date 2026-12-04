@@ -6,6 +6,7 @@ import { extractFile, extensionOf, isSupportedFile, MAX_FILE_BYTES, sanitizeFile
 import { keywordTerms } from '$lib/keywords';
 import { noteWriteErrorMessage } from '$lib/server/write-errors';
 import { safeHttpUrl, stripMarkdown } from '$lib/utils';
+import { decidePublish } from '$lib/server/ai-review';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -44,7 +45,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ request, locals }) => {
+	default: async (event) => {
+		const { request, locals } = event;
 		if (!locals.user) {
 			return fail(401, { error: 'Your session expired. Sign in again, then resubmit the note.' });
 		}
@@ -212,6 +214,9 @@ export const actions: Actions = {
 					.slice(0, 12)
 			: keywordTerms(`${title} ${summary} ${body}`, 10);
 
+		// AI check: appropriate + educational notes go live, anything else waits for a moderator.
+		const decision = await decidePublish(event, { title, summary, body, subject: subjectData.name }, visibility);
+
 		const { data: inserted, error: insertError } = await locals.supabase
 			.from('notes')
 			.insert({
@@ -225,7 +230,8 @@ export const actions: Actions = {
 				content: body,
 				content_text: stripMarkdown(body),
 				visibility,
-				status: 'verified',
+				status: decision.status,
+				moderator_note: decision.moderatorNote,
 				origin: 'student',
 				year_level: yearLevel ?? subjectData.year_level,
 				semester: semester ?? subjectData.semester,
@@ -249,6 +255,9 @@ export const actions: Actions = {
 			});
 		}
 
-		redirect(303, `/notes/${inserted.id}?notice=${visibility === 'private' ? 'private' : 'published'}`);
+		redirect(
+			303,
+			`/notes/${inserted.id}?notice=${decision.held ? 'held' : visibility === 'private' ? 'private' : 'published'}`
+		);
 	}
 };
