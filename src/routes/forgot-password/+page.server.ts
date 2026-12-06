@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { isLspuStudentEmail, normalizeLspuEmail } from '$lib/utils';
+import { isAccountEmail, normalizeLspuEmail } from '$lib/utils';
 import { allow } from '$lib/server/guards';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -13,8 +13,8 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const email = normalizeLspuEmail(String(form.get('email') ?? ''));
 
-		if (!isLspuStudentEmail(email)) {
-			return fail(400, { error: 'Use the LSPU student email on your account, for example 0324-0574@lspu.edu.ph.', email });
+		if (!isAccountEmail(email)) {
+			return fail(400, { error: 'Enter the email address on your account.', email });
 		}
 
 		// Same answer either way, so the limiter can't be used to probe which addresses exist.

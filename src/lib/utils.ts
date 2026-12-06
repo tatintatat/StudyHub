@@ -206,6 +206,15 @@ export function isLspuStudentEmail(raw: string): boolean {
 	return LSPU_STUDENT_EMAIL.test(normalizeLspuEmail(raw));
 }
 
+/**
+ * Sign-in and password reset accept any normal email, so administrators can use a
+ * non-LSPU address. Registration stays limited to LSPU student emails.
+ */
+export function isAccountEmail(raw: string): boolean {
+	const email = normalizeLspuEmail(raw);
+	return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+
 export function clamp(value: number, min: number, max: number) {
 	return Math.min(max, Math.max(min, value));
 }

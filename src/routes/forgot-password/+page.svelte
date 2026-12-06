@@ -55,7 +55,7 @@
 			}}
 		>
 			<label class="flex flex-col">
-				<span class="label">LSPU student email</span>
+				<span class="label">Email</span>
 				<span class="relative">
 					<Mail size={16} class="absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft" />
 					<input

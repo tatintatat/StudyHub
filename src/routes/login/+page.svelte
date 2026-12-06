@@ -4,13 +4,14 @@
 	import type { ActionData } from './$types';
 	import AuthShell from '$lib/components/AuthShell.svelte';
 	import PasswordField from '$lib/components/PasswordField.svelte';
-	import { isLspuStudentEmail } from '$lib/utils';
+	import { isAccountEmail, isLspuStudentEmail } from '$lib/utils';
 	import { AlertCircle, ArrowRight, Mail } from '@lucide/svelte';
 
 	let { data, form }: { data: { next: string; setupRequired: boolean; authError: string | null }; form: ActionData } = $props();
 	let submitting = $state(false);
 	let email = $state(untrack(() => form?.email ?? ''));
-	const emailReady = $derived(isLspuStudentEmail(email));
+	const emailReady = $derived(isAccountEmail(email));
+	const isStudentEmail = $derived(isLspuStudentEmail(email));
 	const message = $derived(form?.error ?? data.authError);
 </script>
 
@@ -56,7 +57,7 @@
 		<input type="hidden" name="next" value={form?.next ?? data.next} />
 
 		<label class="flex flex-col">
-			<span class="label">LSPU student email</span>
+			<span class="label">Email</span>
 			<span class="relative">
 				<Mail size={16} class="absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft" />
 				<input
@@ -72,12 +73,14 @@
 				/>
 			</span>
 			<span class="mt-1.5 text-[0.7rem] leading-snug {email && !emailReady ? 'font-semibold text-[#8f1c12]' : 'text-ink-soft'}">
-				{#if emailReady}
+				{#if isStudentEmail}
 					<span class="font-semibold text-[#155c3c]">LSPU student email recognized.</span>
+				{:else if emailReady}
+					<span class="font-semibold text-[#155c3c]">Email looks good.</span>
 				{:else if email.trim()}
-					Use your student email, like 0000-0000@lspu.edu.ph.
+					Enter a full email address.
 				{:else}
-					Sign in with your LSPU student email.
+					Students: your LSPU email. Administrators: your admin email.
 				{/if}
 			</span>
 		</label>

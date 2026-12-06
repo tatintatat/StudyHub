@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { isLspuStudentEmail, normalizeLspuEmail, safeNext } from '$lib/utils';
+import { isAccountEmail, normalizeLspuEmail, safeNext } from '$lib/utils';
 import { allow } from '$lib/server/guards';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -22,8 +22,8 @@ export const actions: Actions = {
 		const password = String(form.get('password') ?? '');
 		const next = safeNext(String(form.get('next') ?? url.searchParams.get('redirect') ?? ''));
 
-		if (!isLspuStudentEmail(email)) {
-			return fail(400, { error: 'Use your LSPU student email, for example 0000-0000@lspu.edu.ph.', email, next });
+		if (!isAccountEmail(email)) {
+			return fail(400, { error: 'Enter a valid email address.', email, next });
 		}
 		if (!password) {
 			return fail(400, { error: 'Enter your password.', email, next });

@@ -4,6 +4,7 @@ import { extractKeywords, tokenize } from '../lib/keywords.js';
 import {
 	answersMatch,
 	citationFor,
+	isAccountEmail,
 	isLspuStudentEmail,
 	normalizeLspuEmail,
 	safeHttpUrl,
@@ -275,5 +276,18 @@ describe('AI content review parsing', () => {
 		assert.strictEqual(isHeldNote(heldNote('Not educational.')), true);
 		assert.strictEqual(isHeldNote('Please fix the typos'), false);
 		assert.strictEqual(isHeldNote(null), false);
+	});
+});
+
+describe('Account email (sign in / reset)', () => {
+	it('accepts student and non-LSPU admin emails but not junk', () => {
+		assert.strictEqual(isAccountEmail('0324-0574@lspu.edu.ph'), true);
+		assert.strictEqual(isAccountEmail('Admin@Gmail.com'), true);
+		assert.strictEqual(isAccountEmail('not an email'), false);
+		assert.strictEqual(isAccountEmail('a@b'), false);
+		assert.strictEqual(isAccountEmail(''), false);
+	});
+	it('registration still needs an LSPU student email', () => {
+		assert.strictEqual(isLspuStudentEmail('admin@gmail.com'), false);
 	});
 });
