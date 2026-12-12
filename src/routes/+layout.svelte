@@ -20,11 +20,15 @@
 		}
 		if (!document.startViewTransition) return;
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const root = document.documentElement;
+		// Browser Back turns the page the other way, like going to the previous page of a book.
+		if (navigation.type === 'popstate') root.dataset.turn = 'back';
 		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
+			const t = document.startViewTransition(async () => {
 				resolve();
 				await navigation.complete;
 			});
+			t.finished.finally(() => delete root.dataset.turn);
 		});
 	});
 </script>
