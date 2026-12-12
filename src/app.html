@@ -5,6 +5,16 @@
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="theme-color" content="#EAF3FF" />
+		<script>
+			// Decide before first paint whether to play the paper-opening intro (once per tab).
+			try {
+				if (!sessionStorage.getItem('sh-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+					document.documentElement.setAttribute('data-intro', 'open');
+				}
+				sessionStorage.setItem('sh-intro', '1');
+			} catch (e) {}
+		</script>
+		<noscript><style>.pi { display: none !important; }</style></noscript>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

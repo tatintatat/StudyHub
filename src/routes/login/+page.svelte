@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { untrack } from 'svelte';
 	import type { ActionData } from './$types';
+	import { markEnter } from '$lib/paper-transition.svelte';
 	import AuthShell from '$lib/components/AuthShell.svelte';
 	import PasswordField from '$lib/components/PasswordField.svelte';
 	import { isAccountEmail, isLspuStudentEmail } from '$lib/utils';
@@ -48,7 +49,8 @@
 		class="flex flex-col gap-4"
 		use:enhance={() => {
 			submitting = true;
-			return async ({ update }) => {
+			return async ({ result, update }) => {
+				if (result.type === 'redirect') markEnter();
 				await update();
 				submitting = false;
 			};
