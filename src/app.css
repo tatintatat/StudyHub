@@ -1442,95 +1442,71 @@
 }
 
 /* ───────────── Page turn between routes (View Transitions API) ───────────── */
-/* Changing tabs turns a page of the book: the old page swings away from the spine and the
-   next page waits underneath. Going back turns the page the other way. */
+/* Changing tabs lays a fresh sheet onto the stack: calm, flat and quick (no spinning).
+   Going back lifts the top sheet off instead. */
 ::view-transition-group(root) {
-	animation-duration: 760ms;
-}
-::view-transition-image-pair(root) {
-	perspective: 2400px;
-	perspective-origin: 8% 45%;
-	isolation: auto;
+	animation-duration: 520ms;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
 	mix-blend-mode: normal;
-	animation-timing-function: cubic-bezier(0.62, 0.02, 0.22, 1);
 	animation-fill-mode: both;
-	animation-duration: 760ms;
-	transform-origin: 0% 50%;
-	backface-visibility: hidden;
+	transform-origin: 50% 0%;
 }
 ::view-transition-old(root) {
-	z-index: 3;
-	animation-name: leaf-away;
+	z-index: 1;
+	animation: sheet-rest 380ms cubic-bezier(0.4, 0, 0.6, 1) both;
 }
 ::view-transition-new(root) {
-	z-index: 1;
-	animation-name: leaf-under;
+	z-index: 2;
+	animation: sheet-lay 520ms cubic-bezier(0.18, 0.9, 0.25, 1) both;
 }
 :root[data-turn='back']::view-transition-old(root) {
-	z-index: 1;
-	animation-name: leaf-under-out;
+	z-index: 2;
+	animation: sheet-lift 420ms cubic-bezier(0.4, 0, 0.7, 0.4) both;
 }
 :root[data-turn='back']::view-transition-new(root) {
-	z-index: 3;
-	animation-name: leaf-back;
+	z-index: 1;
+	animation: sheet-rest-in 420ms ease-out both;
 }
-@keyframes leaf-away {
+@keyframes sheet-lay {
 	0% {
-		transform: rotateY(0deg);
-		box-shadow: 0 0 0 rgba(8, 24, 58, 0);
-		filter: brightness(1);
-		opacity: 1;
-	}
-	55% {
-		box-shadow: 26px 0 46px -8px rgba(8, 24, 58, 0.38);
-		filter: brightness(0.94);
-		opacity: 1;
-	}
-	100% {
-		transform: rotateY(-96deg);
-		box-shadow: 8px 0 20px -8px rgba(8, 24, 58, 0.2);
-		filter: brightness(0.82);
+		transform: translate3d(0, 34px, 0) rotate(0.5deg);
 		opacity: 0;
-	}
-}
-@keyframes leaf-under {
-	0% {
-		transform: translateX(1.2%) scale(0.985);
-		filter: brightness(0.88);
 	}
 	100% {
 		transform: none;
-		filter: brightness(1);
-	}
-}
-@keyframes leaf-back {
-	0% {
-		transform: rotateY(-96deg);
-		opacity: 0;
-		filter: brightness(0.82);
-	}
-	40% {
-		opacity: 1;
-		box-shadow: 26px 0 46px -8px rgba(8, 24, 58, 0.38);
-	}
-	100% {
-		transform: rotateY(0deg);
-		box-shadow: 0 0 0 rgba(8, 24, 58, 0);
-		filter: brightness(1);
 		opacity: 1;
 	}
 }
-@keyframes leaf-under-out {
+@keyframes sheet-rest {
 	0% {
 		transform: none;
-		filter: brightness(1);
+		opacity: 1;
 	}
 	100% {
-		transform: translateX(1.2%) scale(0.985);
-		filter: brightness(0.88);
+		transform: scale(0.985);
+		opacity: 0;
+	}
+}
+@keyframes sheet-lift {
+	0% {
+		transform: none;
+		opacity: 1;
+	}
+	100% {
+		transform: translate3d(0, 40px, 0) rotate(-0.5deg);
+		opacity: 0;
+	}
+}
+@keyframes sheet-rest-in {
+	0% {
+		transform: scale(0.985);
+		opacity: 0.4;
+	}
+	100% {
+		transform: none;
+		opacity: 1;
 	}
 }
 ::view-transition-group(topnav) {
